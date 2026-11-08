@@ -176,6 +176,23 @@ def _window(lines: List[str], max_chars: int, overlap: int) -> List[str]:
     return chunks
 
 
+# Які файли можна завантажити й індексувати. .txt і .md розбираються як текст.
+SOURCE_SUFFIXES = (".html", ".htm", ".txt", ".md")
+PLAIN_SUFFIXES = (".txt", ".md")
+
+
+def parse_source(text: str, source_name: str, suffix: str) -> List["Chunk"]:
+    """Розбиває файл на фрагменти залежно від типу.
+
+    HTML розбирається як урок. Текстовий файл загортаємо в <pre>, тож він
+    ділиться на фрагменти так само, а символи < і & не сприймаються як теги.
+    """
+    from html import escape
+    if suffix.lower() in PLAIN_SUFFIXES:
+        text = "<pre>" + escape(text) + "</pre>"
+    return parse_lesson_html(text, source_name=source_name)
+
+
 def parse_lesson_html(html_text: str, source_name: str = "lesson",
                       max_chars: int = 900, overlap: int = 150) -> List[Chunk]:
     """Перетворює HTML одного уроку на список Chunk.

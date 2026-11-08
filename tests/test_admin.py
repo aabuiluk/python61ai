@@ -108,6 +108,20 @@ class AdminTests(unittest.TestCase):
         self.assertGreater(self.runtime.chunk_count, before)
         self.assertTrue(self.runtime.index().search("дедлайн T900"))
 
+    def test_upload_plain_text_file_is_indexed(self):
+        text = "Кодове слово вправи — Жаба. Перевірка: a < b && c > d.".encode("utf-8")
+        response = self.client.post(
+            "/admin/files/upload?name=notes.txt", headers={
+                **self.auth, "X-CSRF": self.csrf(), "Content-Type": "application/octet-stream"},
+            content=text, follow_redirects=False)
+        self.assertEqual(response.status_code, 303)
+        self.assertTrue((self.runtime.sources_dir / "notes.txt").is_file())
+        self.client.post("/admin/index/rebuild", headers=self.auth,
+                         data={"csrf": self.csrf()}, follow_redirects=False)
+        hits = self.runtime.index().search("кодове слово жаба")
+        self.assertTrue(hits)
+        self.assertIn("a < b", hits[0].text if hasattr(hits[0], "text") else str(hits[0]))
+
     def test_upload_rejects_bad_name(self):
         response = self.client.post(
             "/admin/files/upload?name=../evil.html", headers={

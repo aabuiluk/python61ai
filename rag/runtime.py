@@ -16,7 +16,7 @@ from rag.build import chunks_from_files, write_chunks
 from rag.config import Settings, load_settings
 from rag.search import BM25Index
 from rag.store import Store
-from rag.text import Chunk
+from rag.text import SOURCE_SUFFIXES, Chunk
 
 # Налаштування, які адмін може міняти. Значення з БД мають пріоритет над .env.
 EDITABLE_KEYS = ("top_k", "use_llm", "openai_model", "llm_per_minute", "public_enabled")
@@ -55,15 +55,13 @@ class Runtime:
             return self._index
 
     def source_files(self) -> Dict[str, Path]:
-        """Усі HTML-уроки: з репозиторію, а завантажені адміном замінюють однойменні."""
+        """Усі уроки (HTML і текстові файли): з репозиторію, а завантажені адміном замінюють однойменні."""
         files: Dict[str, Path] = {}
-        repo = self.settings.repo_source_dir
-        if repo.is_dir():
-            for path in sorted(repo.glob("*.html")):
-                files[path.name] = path
-        if self.sources_dir.is_dir():
-            for path in sorted(self.sources_dir.glob("*.html")):
-                files[path.name] = path
+        for folder in (self.settings.repo_source_dir, self.sources_dir):
+            if folder.is_dir():
+                for path in sorted(folder.iterdir()):
+                    if path.is_file() and path.suffix.lower() in SOURCE_SUFFIXES:
+                        files[path.name] = path
         return files
 
     def rebuild_index(self) -> int:

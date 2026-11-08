@@ -29,9 +29,10 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 
 from rag.runtime import EDITABLE_KEYS, Runtime
+from rag.text import SOURCE_SUFFIXES
 
 MAX_UPLOAD_BYTES = 3 * 1024 * 1024
-FILENAME_RE = re.compile(r"^[A-Za-z0-9_.\-]{1,80}\.html$")
+FILENAME_RE = re.compile(r"^[A-Za-z0-9_.\-]{1,80}\.(html|htm|txt|md)$", re.IGNORECASE)
 
 security = HTTPBasic(auto_error=False)
 
@@ -252,8 +253,9 @@ form.inline{{display:inline}}
     @app.get("/admin/files", response_class=HTMLResponse)
     async def files(request: Request, _user: str = Depends(require_admin)):
         repo = runtime.settings.repo_source_dir
-        repo_names = {p.name for p in repo.glob("*.html")} if repo.is_dir() else set()
-        uploaded = {p.name for p in runtime.sources_dir.glob("*.html")} \
+        repo_names = {p.name for p in repo.iterdir() if p.is_file() and p.suffix.lower() in SOURCE_SUFFIXES} \
+            if repo.is_dir() else set()
+        uploaded = {p.name for p in runtime.sources_dir.iterdir() if p.is_file() and p.suffix.lower() in SOURCE_SUFFIXES} \
             if runtime.sources_dir.is_dir() else set()
         rows = []
         for name in sorted(set(repo_names) | uploaded):
@@ -268,9 +270,10 @@ form.inline{{display:inline}}
 <h2 style="font-size:17px">Уроки в базі знань</h2>
 <table><tr><th>Файл</th><th>Походження</th><th></th></tr>{''.join(rows)}</table>
 <h2 style="font-size:17px">Завантажити HTML-урок</h2>
-<p class="muted">Файл має бути в UTF-8, до 3 МБ, назва латиницею (наприклад lesson_47.html).
+<p class="muted">Файл має бути в UTF-8, до 3 МБ, назва латиницею (наприклад lesson_47.html або notes.txt).
+Підтримуються .html, .htm, .txt, .md. Текстові файли бот ділить на фрагменти так само, як урок.
 Після завантаження натисніть «Перебудувати індекс», щоб бот почав користуватися новим матеріалом.</p>
-<input type="file" id="upfile" accept=".html,text/html">
+<input type="file" id="upfile" accept=".html,.htm,.txt,.md,text/*">
 <button type="button" id="upbtn">Завантажити</button>
 <script>
 document.getElementById("upbtn").addEventListener("click", async () => {{

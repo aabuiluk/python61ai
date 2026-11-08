@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Dict, Iterable, List
 
 from rag.config import PROJECT_DIR
-from rag.text import parse_lesson_html
+from rag.text import parse_source
 
 
 def chunks_from_files(source_files: Iterable[str]) -> List[Dict[str, str]]:
@@ -30,8 +30,8 @@ def chunks_from_files(source_files: Iterable[str]) -> List[Dict[str, str]]:
     all_chunks: List[Dict[str, str]] = []
     for source in source_files:
         path = Path(source)
-        html_text = path.read_text(encoding="utf-8")
-        chunks = parse_lesson_html(html_text, source_name=path.stem)
+        text = path.read_text(encoding="utf-8")
+        chunks = parse_source(text, source_name=path.stem, suffix=path.suffix)
         all_chunks.extend(chunk.as_dict() for chunk in chunks)
     return all_chunks
 
