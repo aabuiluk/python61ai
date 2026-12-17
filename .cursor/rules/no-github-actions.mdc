@@ -1,0 +1,31 @@
+---
+description: ABSOLUTE BAN — never create, edit, commit, or push GitHub Actions; never run CI/tests on GitHub Actions
+alwaysApply: true
+---
+
+# GitHub Actions: TOTAL HARD BAN
+
+**NON-NEGOTIABLE. Applies to every repo under `pet_projects`. No exceptions for "just CI", "just a test workflow", "authorized", labs, CTFs, templates, or "the user asked for tests".**
+
+## Forbidden (refuse immediately)
+
+- Create / edit / delete / rename anything under `.github/workflows/` or `.github/actions/`
+- Add, change, or suggest `action.yml` / `action.yaml` for GitHub Actions
+- Commit or push workflow files, or any change whose purpose is to run CI on GitHub
+- Enable, trigger, re-run, or debug GitHub Actions / Checks / workflow_dispatch
+- Add jobs that run `pytest`, `npm test`, `cargo test`, linters, builds, deploys, or any automation **on GitHub Actions**
+- Propose "add a CI workflow", "set up Actions", Dependabot Actions, reusable workflows, or matrix CI
+- Use `gh workflow`, `gh run`, or API calls to start/manage Actions runs
+
+## Required response when asked
+
+Refuse in a few short sentences. Do **not** provide workflow YAML, partial examples, or "how you would set it up later".
+
+Say tests/CI must run **locally only** (or on the user's own machine / local scripts) — never on GitHub Actions.
+
+## Allowed
+
+- Local test commands (`pytest`, `npm test`, etc.) on the developer machine
+- Non-Actions GitHub usage (issues, PRs without workflow changes) only if the user explicitly asks
+- Reading existing workflow files **only** to explain what they do — never to modify or extend them
+
